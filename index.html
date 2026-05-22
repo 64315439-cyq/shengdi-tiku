@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>初二生物地理会考刷题</title>
+<style>
+/* ============================================================
+   全局样式 - 护眼清新，适合初二学生
+   ============================================================ */
+*,::before,::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --green:#42b35d;--green-light:#e8f5e9;--green-dark:#2e7d32;
+  --blue:#1e88e5;--blue-light:#e3f2fd;
+  --bg:#f5f7f0;--white:#fff;--text:#333;--text-light:#666;
+  --border:#e0e0e0;--shadow:0 2px 10px rgba(0,0,0,0.08);
+  --radius:12px;--transition:all 0.2s;
+  --danger:#ef5350;--warning:#ff9800;--success:#4caf50;
+}
+html{font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7;
+  min-height:100vh;padding-bottom:80px;-webkit-font-smoothing:antialiased;
+}
+
+/* ============================================================
+   顶部导航栏
+   ============================================================ */
+.header{
+  background:linear-gradient(135deg,#42b35d,#56c270);
+  color:#fff;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.12);
+}
+.header h1{font-size:17px;font-weight:600;letter-spacing:0.5px}
+.header-right{display:flex;gap:10px;align-items:center}
+.header-right span{font-size:12px;opacity:0.9;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:12px}
+
+/* ============================================================
+   科目切换栏
+   ============================================================ */
+.subject-bar{
+  display:flex;gap:8px;padding:10px 12px;
+  background:var(--white);border-bottom:1px solid var(--border);
+  overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;
+}
+.subject-bar::-webkit-scrollbar{display:none}
+.sub-btn{
+  padding:7px 18px;border-radius:20px;border:2px solid transparent;
+  font-size:14px;cursor:pointer;transition:var(--transition);
+  background:var(--green-light);color:var(--green-dark);font-weight:500;flex-shrink:0;
+}
+.sub-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+.sub-btn.geo{background:var(--blue-light);color:var(--blue)}
+.sub-btn.geo.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sub-btn.wrong-btn{background:#fff3e0;color:var(--warning);border-color:#ff9800}
+.sub-btn.wrong-btn.active{background:var(--warning);color:#fff}
+
+/* ============================================================
+   进度条
+   ============================================================ */
+.progress-bar{height:3px;background:rgba(0,0,0,0.1);display:none}
+.progress-fill{height:100%;background:linear-gradient(90deg,#42b35d,#8bc34a);transition:width 0.4s}
+
+/* ============================================================
+   模式切换栏
+   ============================================================ */
+.mode-bar{
+  display:flex;padding:8px 12px;gap:6px;background:var(--white);
+  border-bottom:1px solid var(--border);display:none;
+}
+.mode-btn{
+  flex:1;padding:6px 0;border-radius:16px;border:none;cursor:pointer;
+  font-size:13px;font-weight:500;transition:var(--transition);text-align:center;
+  background:#f0f0f0;color:var(--text-light);
+}
+.mode-btn.active{background:var(--green);color:#fff}
+
+/* ============================================================
+   章节列表
+   ============================================================ */
+.chapter-list{padding:10px;display:flex;flex-direction:column;gap:8px}
+.chapter-card{
+  background:var(--white);border-radius:var(--radius);padding:13px 15px;
+  box-shadow:var(--shadow);cursor:pointer;border:none;width:100%;
+  text-align:left;display:flex;justify-content:space-between;align-items:center;
+  transition:var(--transition);font-size:14px;color:var(--text);
+  touch-action:manipulation;
+}
+.chapter-card:hover{background:#f0f7ec;transform:translateX(3px)}
+.chapter-card:active{transform:scale(0.98)}
+.chapter-card .c-name{flex:1;font-weight:500;line-height:1.4}
+.chapter-card .c-meta{
+  display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+  font-size:11px;color:var(--text-light);margin-left:10px;min-width:60px
+}
+.chapter-card .c-meta .count{color:var(--green);font-weight:600}
+.chapter-card .c-meta .img-badge{
+  background:var(--warning);color:#fff;padding:1px 7px;border-radius:8px;font-size:10px
+}
+.chapter-card .c-meta .wrong-badge{
+  background:var(--danger);color:#fff;padding:1px 7px;border-radius:8px;font-size:10px
+}
+
+/* ============================================================
+   题目卡片
+   ============================================================ */
+.question-card{
+  background:var(--white);border-radius:var(--radius);padding:18px 14px;
+  margin:10px;box-shadow:var(--shadow);position:relative;
+}
+.q-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:var(--text-light);margin-bottom:10px;
+}
+.q-meta .type-tag{
+  background:var(--green-light);color:var(--green-dark);
+  padding:2px 9px;border-radius:10px;font-size:11px;font-weight:500;
+}
+.q-meta .q-num{color:var(--text-light)}
+.q-text{
+  font-size:15px;line-height:1.8;color:var(--text);margin-bottom:14px;
+  word-break:break-word;overflow-wrap:break-word;
+}
+.q-text .num{color:var(--green);font-weight:600;margin-right:4px}
+
+/* ============================================================
+   题目图片
+   ============================================================ */
+.q-image-wrap{
+  margin-bottom:14px;text-align:center;position:relative;
+}
+.q-image{
+  max-width:100%;max-height:350px;border-radius:10px;
+  border:2px solid var(--border);cursor:pointer;
+  object-fit:contain;display:inline-block;
+  transition:var(--transition);
+}
+.q-image:hover{border-color:var(--green);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.q-image.loading{opacity:0.5}
+.img-load-error{
+  background:#f5f5f5;border-radius:8px;padding:20px;text-align:center;
+  color:var(--text-light);font-size:13px;border:2px dashed #ccc;
+}
+
+/* ============================================================
+   选项
+   ============================================================ */
+.option-list{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 13px;background:#f8f9fa;border-radius:10px;
+  cursor:pointer;border:2px solid transparent;transition:var(--transition);
+  font-size:14px;line-height:1.5;min-height:48px;
+}
+.opt:hover{background:var(--green-light);border-color:#a5d6a7}
+.opt:active{transform:scale(0.99)}
+.opt.selected{background:var(--green-light);border-color:var(--green)}
+.opt.correct{background:#e8f5e9;border-color:var(--green-dark);color:var(--green-dark)}
+.opt.wrong{background:#ffebee;border-color:var(--danger);color:#c62828}
+.opt.disabled{cursor:default;pointer-events:none;opacity:0.7}
+.opt-label{
+  width:24px;height:24px;border-radius:50%;background:#ddd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;flex-shrink:0;color:#666;
+  transition:var(--transition);
+}
+.opt.selected .opt-label{background:var(--green);color:#fff}
+.opt.correct .opt-label{background:var(--green-dark);color:#fff}
+.opt.wrong .opt-label{background:var(--danger);color:#fff}
+.opt-text{flex:1;padding-top:1px}
+
+/* ============================================================
+   判断题
+   ============================================================ */
+.judge-options{display:flex;gap:10px;margin-top:6px}
+.judge-btn{
+  flex:1;padding:13px;text-align:center;border-radius:10px;
+  font-size:16px;font-weight:600;cursor:pointer;border:2px solid transparent;
+  background:#f5f5f5;transition:var(--transition);letter-spacing:2px;
+}
+.judge-btn:hover{background:var(--green-light);border-color:#a5d6a7}
+.judge-btn:active{transform:scale(0.98)}
+.judge-btn.selected{background:var(--green);color:#fff;border-color:var(--green)}
+.judge-btn.correct{background:var(--green-dark);color:#fff}
+.judge-btn.wrong{background:var(--danger);color:#fff}
+
+/* ============================================================
+   多选题提示
+   ============================================================ */
+.multi-hint{
+  font-size:12px;color:#e65100;margin-bottom:12px;
+  background:#fff3e0;padding:8px 12px;border-radius:8px;
+  border-left:3px solid #ff9800;line-height:1.5;
+}
+.multi-hint strong{font-weight:600}
+
+/* ============================================================
+   解析区
+   ============================================================ */
+.expl{
+  margin-top:14px;padding:12px;background:#fafafa;
+  border-radius:10px;border-left:4px solid var(--green);font-size:13px;
+}
+.expl .expl-title{color:var(--green-dark);font-weight:600;margin-bottom:5px;font-size:13px}
+.expl .expl-answer{margin-bottom:4px}
+.expl .expl-text{margin-top:6px;color:#555;line-height:1.6}
+.expl:empty{display:none}
+
+/* ============================================================
+   底部操作栏
+   ============================================================ */
+.action-bar{
+  display:flex;gap:10px;padding:12px 14px;
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(8px);
+  border-top:1px solid var(--border);z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,0.05);
+}
+.action-bar.hidden{display:none}
+.btn{
+  flex:1;padding:11px;border-radius:10px;border:none;
+  font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition);text-align:center;
+}
+.btn:active{transform:scale(0.97)}
+.btn-prev{background:#f5f5f5;color:var(--text)}
+.btn-prev:hover{background:#e0e0e0}
+.btn-next{background:var(--green);color:#fff}
+.btn-next:hover{background:var(--green-dark)}
+.btn-next:disabled{background:#bdbdbd;cursor:not-allowed}
+.btn-next.finish{background:var(--green-dark)}
+
+/* ============================================================
+   结果页
+   ============================================================ */
+.result-card{
+  background:var(--white);border-radius:var(--radius);padding:28px 20px;
+  margin:16px 12px;box-shadow:var(--shadow);text-align:center;
+}
+.result-card h2{font-size:18px;color:var(--text);margin-bottom:16px}
+.result-score{font-size:52px;font-weight:700;color:var(--green);margin:8px 0;line-height:1}
+.result-detail{font-size:13px;color:var(--text-light);margin:8px 0}
+.result-stats{display:flex;justify-content:center;gap:28px;margin:20px 0}
+.result-stats div{text-align:center}
+.result-stats div span{display:block;font-size:26px;font-weight:700;color:var(--text)}
+.result-stats div small{font-size:11px;color:var(--text-light);margin-top:2px}
+.result-stats .ok span{color:var(--green)}
+.result-stats .err span{color:var(--danger)}
+.result-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.result-actions .btn-row{display:flex;gap:8px}
+.result-actions .btn-row .btn{flex:1}
+
+/* ============================================================
+   错题本
+   ============================================================ */
+.wrong-section-title{
+  padding:8px 14px;font-size:12px;color:var(--text-light);
+  background:#fafafa;border-bottom:1px solid var(--border);font-weight:500;
+}
+.wrong-item{
+  background:var(--white);border-radius:var(--radius);padding:14px;
+  margin:8px 10px;box-shadow:var(--shadow);border-left:4px solid var(--danger);
+}
+.wrong-item .wq{font-size:14px;font-weight:500;margin-bottom:8px;line-height:1.5}
+.wrong-item .wa{color:var(--danger);font-size:12px;margin-bottom:3px}
+.wrong-item .ca{color:var(--green-dark);font-size:12px}
+.wrong-item .exp{font-size:12px;color:#666;margin-top:5px}
+
+/* ============================================================
+   空状态
+   ============================================================ */
+.empty{
+  text-align:center;padding:50px 20px;color:var(--text-light);
+}
+.empty h3{font-size:17px;color:var(--text);margin-bottom:8px}
+.empty p{font-size:13px}
+
+/* ============================================================
+   加载状态
+   ============================================================ */
+.loading{padding:50px;text-align:center;color:var(--text-light);font-size:14px}
+
+/* ============================================================
+   弹窗
+   ============================================================ */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;display:none;padding:20px;
+}
+.modal.show{display:flex}
+.modal-box{
+  background:var(--white);border-radius:var(--radius);padding:22px;
+  max-width:360px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+.modal-box h3{font-size:16px;margin-bottom:10px;color:var(--text)}
+.modal-box p{font-size:13px;color:var(--text-light);margin-bottom:18px;line-height:1.5}
+.modal-btns{display:flex;gap:10px}
+.modal-btns .btn{flex:1}
+
+/* ============================================================
+   图片查看器（点击图片放大）
+   ============================================================ */
+.img-viewer{
+  position:fixed;inset:0;background:rgba(0,0,0,0.9);
+  z-index:300;display:none;align-items:center;justify-content:center;
+  cursor:zoom-out;
+}
+.img-viewer.show{display:flex}
+.img-viewer img{
+  max-width:95vw;max-height:95vh;object-fit:contain;
+  border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+.img-viewer .close-btn{
+  position:absolute;top:16px;right:16px;
+  width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);
+  border:none;color:#fff;font-size:20px;cursor:pointer;line-height:36px;
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media(max-width:480px){
+  body{padding-bottom:70px}
+  .header{padding:12px 14px}
+  .header h1{font-size:15px}
+  .question-card{margin:8px;padding:15px 12px}
+  .q-text{font-size:14px}
+  .opt{font-size:13px;padding:10px 11px}
+  .action-bar{padding:10px 12px}
+}
+@media(min-width:768px){
+  .container{max-width:640px;margin:0 auto}
+  body{padding:0 0 80px}
+  .header{border-radius:0}
+  .question-card{margin:12px auto;max-width:620px}
+}
+</style>
+</head>
+<body>
+
+<div class="header" id="header">
+  <h1>🌿 初二生地会考刷题</h1>
+  <div id="headerRight"><span id="progressText">就绪</span></div>
+</div>
+
+<div class="subject-bar" id="subjectBar">
+  <button class="sub-btn active" data-sub="bio" onclick="switchSubject('bio')">🧬 生物</button>
+  <button class="sub-btn geo" data-sub="geo" onclick="switchSubject('geo')">🌍 地理</button>
+  <button class="sub-btn wrong-btn" onclick="showWrongBook()">📖 错题本</button>
+</div>
+
+<div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="mode-bar" id="modeBar">
+  <button class="mode-btn active" data-mode="chapter" onclick="switchMode('chapter')">章节刷题</button>
+  <button class="mode-btn" data-mode="random" onclick="switchMode('random')">随机练习</button>
+  <button class="mode-btn" data-mode="all" onclick="switchMode('all')">全部题目</button>
+</div>
+
+<div id="mainContent"><div class="loading">加载中...</div></div>
+
+<div class="action-bar hidden" id="actionBar">
+  <button class="btn btn-prev" id="prevBtn" onclick="prevQuestion()">上一题</button>
+  <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">下一题</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">提示</h3>
+    <p id="modalMsg"></p>
+    <div class="modal-btns" id="modalBtns"></div>
+  </div>
+</div>
+
+<div class="img-viewer" id="imgViewer" onclick="closeImgViewer()">
+  <button class="close-btn" onclick="closeImgViewer()">×</button>
+  <img id="viewerImg" src="" alt="查看图片">
+</div>
+
+<script>
+// ============================================================
+// 全局状态
+// ============================================================
+const S = {
+  bio: [], geo: [],
+  curSub: 'bio',
+  curMode: 'chapter',
+  curChapter: '',
+  curIdx: 0,
+  questions: [],
+  total: 0,
+  answered: {},
+  wrong: [],
+  shuffled: [],
+  loading: false
+};
+
+// ============================================================
+// 路径兼容：支持正反斜杠、大小写
+// ============================================================
+const BASE_PATH = 'D:/shengdi-tiku/';
+
+function imgPath(filename) {
+  if (!filename) return null;
+  // 标准化路径
+  const normalized = filename.replace(/\//g, '\\');
+  // 尝试多个可能的位置
+  const candidates = [
+    BASE_PATH + 'images/' + normalized,
+    BASE_PATH + 'images\\' + normalized,
+    BASE_PATH + 'images/' + filename.replace(/\\/g, '/'),
+    '.\\' + BASE_PATH + 'images\\' + normalized,
+    './' + BASE_PATH + 'images/' + filename.replace(/\\/g, '/')
+  ];
+  // 由于浏览器无法直接访问本地文件，这里返回相对路径
+  // 网站需要通过 HTTP 服务器访问
+  return './images/' + filename.replace(/\\/g, '/').replace(/\\/g, '/');
+}
+
+function jsonPath(subject) {
+  return BASE_PATH + subject + '/questions.json';
+}
+
+// ============================================================
+// 初始化加载
+// ============================================================
+async function init() {
+  showContent('<div class="loading">加载题库...</div>');
+  try {
+    // 加载生物题库
+    const bioResp = await fetch('./bio/questions.json?t=' + Date.now());
+    if (!bioResp.ok) throw new Error('生物题库加载失败');
+    const bioData = await bioResp.json();
+
+    // 加载地理题库
+    const geoResp = await fetch('./geo/questions.json?t=' + Date.now());
+    if (!geoResp.ok) throw new Error('地理题库加载失败');
+    const geoData = await geoResp.json();
+
+    S.bio = normalizeQuestions(bioData);
+    S.geo = normalizeQuestions(geoData);
+
+    // 恢复错题本
+    try {
+      const saved = localStorage.getItem('sd_wrong');
+      if (saved) S.wrong = JSON.parse(saved);
+    } catch(e) {}
+
+    updateHeaderRight();
+    showChapterList('bio');
+  } catch(e) {
+    showContent(`<div class="empty"><h3>题库加载失败</h3><p>${e.message}</p><p style="font-size:12px;color:#999;margin-top:8px">请确保通过HTTP服务器访问（不要直接双击）</p></div>`);
+  }
+}
+
+function normalizeQuestions(data) {
+  return data.map((q, i) => {
+    // 统一选项格式
+    let opts = q.options || [];
+    if (opts.length > 0 && typeof opts[0] === 'string') {
+      opts = opts.map((t, i) => ({
+        label: String.fromCharCode(65 + i),
+        text: t.replace(/^[A-D][．.、]\s*/, '').trim()
+      }));
+    }
+    // 判断题型
+    let type = 'single';
+    if ((q.type + '').includes('multi')) type = 'multi';
+    if ((q.type + '').includes('judge') || (q.type + '').includes('true-false')) type = 'judge';
+    // 判断题识别
+    if (opts.length === 2 && opts.some(o => {
+      const t = typeof o === 'string' ? o : (o.text || '');
+      return t.includes('正确') || t.includes('错误') || t.includes('对') || t.includes('错') || t === '√' || t === '×';
+    })) type = 'judge';
+
+    return {
+      id: q.number || q.id || i,
+      number: q.number || i + 1,
+      subject: q.subject || '',
+      chapter: q.chapter || '',
+      type: type,
+      question: (q.question || '').replace(/<[^>]+>/g, '').trim(),
+      options: opts,
+      answer: normalizeAnswer(q.answer, type),
+      explanation: q.explanation || '',
+      image: q.image || null
+    };
+  });
+}
+
+function normalizeAnswer(ans, type) {
+  if (type === 'judge') {
+    const a = (ans + '').toUpperCase();
+    if (a === 'T' || a === 'TRUE' || a === '正确' || a === '对' || a === 'A' || a === '√') return 'T';
+    if (a === 'F' || a === 'FALSE' || a === '错误' || a === '错' || a === 'B' || a === '×') return 'F';
+    return 'T';
+  }
+  if (Array.isArray(ans)) return ans.map(a => a + '').sort();
+  return (ans + '').toUpperCase().trim();
+}
+
+// ============================================================
+// 界面渲染
+// ============================================================
+function showContent(html) {
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function updateHeaderRight() {
+  const text = S.curChapter
+    ? `${S.curIdx + 1}/${S.total}`
+    : '就绪';
+  document.getElementById('headerRight').innerHTML = `<span>${text}</span>`;
+}
+
+function showChapterList(sub) {
+  S.curSub = sub;
+  S.curMode = 'chapter';
+  S.curChapter = '';
+  S.curIdx = 0;
+  S.questions = [];
+  S.total = 0;
+
+  document.getElementById('modeBar').style.display = 'none';
+  document.getElementById('actionBar').classList.add('hidden');
+  document.getElementById('progressBar').style.display = 'none';
+
+  // 更新科目按钮高亮
+  document.querySelectorAll('.sub-btn[data-sub]').forEach(b => {
+    b.classList.toggle('active', b.dataset.sub === sub);
+  });
+
+  const questions = sub === 'bio' ? S.bio : S.geo;
+  // 按章节分组
+  const chapterMap = {};
+  questions.forEach(q => {
+    const ch = q.chapter;
+    if (!chapterMap[ch]) chapterMap[ch] = { name: ch, count: 0, imgCount: 0, wrongCount: 0 };
+    chapterMap[ch].count++;
+    if (q.image) chapterMap[ch].imgCount++;
+  });
+
+  // 统计每章节错题数
+  S.wrong.forEach(w => {
+    if ((w.subject || '').toLowerCase().includes(sub)) {
+      const ch = w.chapter;
+      if (chapterMap[ch]) chapterMap[ch].wrongCount++;
+    }
+  });
+
+  const chapters = Object.values(chapterMap);
+
+  let html = '<div class="chapter-list">';
+  chapters.forEach(ch => {
+    const displayName = ch.name.replace(/^\d+[、.]/, '');
+    html += `<div class="chapter-card" onclick="startChapter('${escapeHtml(ch.name)}')">
+      <span class="c-name">${displayName}</span>
+      <span class="c-meta">
+        <span class="count">${ch.count}题</span>
+        ${ch.imgCount > 0 ? `<span class="img-badge">📷${ch.imgCount}</span>` : ''}
+        ${ch.wrongCount > 0 ? `<span class="wrong-badge">✗${ch.wrongCount}</span>` : ''}
+      </span>
+    </div>`;
+  });
+  html += '</div>';
+  showContent(html);
+}
+
+function escapeHtml(str) {
+  return str.replace(/'/g, "\\'").replace(/\\/g, '\\\\');
+}
+
+// ============================================================
+// 开始刷题
+// ============================================================
+function startChapter(chapterName) {
+  S.curChapter = chapterName;
+  S.curIdx = 0;
+  S.answered = {};
+  S.questions = (S.curSub === 'bio' ? S.bio : S.geo).filter(q => q.chapter === chapterName);
+  S.total = S.questions.length;
+  S.curMode = 'chapter';
+  S.shuffled = [];
+
+  document.getElementById('modeBar').style.display = 'flex';
+  document.getElementById('actionBar').classList.remove('hidden');
+  document.getElementById('progressBar').style.display = 'block';
+
+  updateModeButtons();
+  renderQuestion();
+}
+
+function switchMode(mode) {
+  S.curMode = mode;
+  S.curIdx = 0;
+  S.answered = {};
+  if (mode === 'random') {
+    S.shuffled = [...Array(S.questions.length).keys()].sort(() => Math.random() - 0.5);
+  }
+  updateModeButtons();
+  renderQuestion();
+}
+
+function updateModeButtons() {
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === S.curMode);
+  });
+}
+
+// ============================================================
+// 渲染题目
+// ============================================================
+function renderQuestion() {
+  if (S.total === 0) return;
+
+  const idx = S.curIdx;
+  const q = S.questions[S.curMode === 'random' && S.shuffled.length ? S.shuffled[idx] : idx];
+
+  if (!q) {
+    showFinish();
+    return;
+  }
+
+  updateProgress(idx + 1, S.total);
+  updateActionButtons();
+
+  const answered = S.answered[idx];
+  const isJudge = q.type === 'judge';
+  const isMulti = q.type === 'multi';
+
+  let html = `<div class="question-card">
+    <div class="q-meta">
+      <span class="type-tag">${isJudge ? '判断' : isMulti ? '多选' : '单选'}</span>
+      <span class="q-num">${q.chapter.replace(/^\d+[、.]/, '')} · 第${idx + 1}题</span>
+    </div>
+    <div class="q-text"><span class="num">${idx + 1}.</span>${formatText(q.question)}</div>`;
+
+  // 图片
+  if (q.image) {
+    const imgSrc = './images/' + encodeURIComponent(q.image);
+    html += `<div class="q-image-wrap">
+      <img class="q-image" src="${imgSrc}"
+        alt="题目配图" onclick="openImgViewer('${imgSrc}')"
+        onerror="this.outerHTML='<div class=img-load-error>📷 图片加载失败<br><small style=color:#999>'+this.src+'</small></div>'">
+    </div>`;
+  }
+
+  // 多选提示
+  if (isMulti) {
+    html += '<div class="multi-hint"><strong>多选题：</strong>选择全部正确答案</div>';
+  }
+
+  // 选项
+  if (isJudge) {
+    html += renderJudgeOptions(q, answered);
+  } else {
+    html += renderOptions(q, answered, isMulti);
+  }
+
+  // 解析（已答时显示）
+  if (answered !== undefined) {
+    html += renderExpl(q, answered);
+  }
+
+  html += '</div>';
+  showContent(html);
+}
+
+function formatText(text) {
+  return (text || '')
+    .replace(/①/g, '<b style="color:#42b35d">①</b>')
+    .replace(/②/g, '<b style="color:#42b35d">②</b>')
+    .replace(/③/g, '<b style="color:#42b35d">③</b>')
+    .replace(/④/g, '<b style="color:#42b35d">④</b>')
+    .replace(/\n/g, '<br>');
+}
+
+function renderOptions(q, answered, isMulti) {
+  let html = '<div class="option-list">';
+  for (const opt of q.options) {
+    const label = typeof opt === 'string' ? opt[0] : (opt.label || '');
+    const text = typeof opt === 'string' ? opt : (opt.text || '');
+    const isSelected = isMulti
+      ? (Array.isArray(answered) && answered.includes(label))
+      : (answered === label);
+    const isCorrect = (q.answer || []).includes?.(label) || q.answer === label;
+    const isWrong = answered !== undefined && isSelected && !isCorrect;
+    const disabled = answered !== undefined ? ' disabled' : '';
+
+    html += `<div class="opt${isSelected ? ' selected' : ''}${isCorrect && answered !== undefined ? ' correct' : ''}${isWrong ? ' wrong' : ''}${disabled}"
+      data-label="${label}" onclick="selectOption('${label}')">
+      <div class="opt-label">${label}</div>
+      <div class="opt-text">${text}</div>
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderJudgeOptions(q, answered) {
+  const correct = q.answer === 'T' ? 'T' : 'F';
+  const opts = [
+    { label: 'T', text: '✓  正确' },
+    { label: 'F', text: '✗  错误' }
+  ];
+  let html = '<div class="judge-options">';
+  for (const opt of opts) {
+    const isSelected = answered === opt.label;
+    const isCorrect = answered !== undefined && opt.label === correct;
+    const isWrong = answered !== undefined && isSelected && opt.label !== correct;
+    html += `<div class="judge-btn${isSelected ? ' selected' : ''}${isCorrect ? ' correct' : ''}${isWrong ? ' wrong' : ''}"
+      data-label="${opt.label}" onclick="selectOption('${opt.label}')">${opt.text}</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderExpl(q, answered) {
+  const correct = q.answer;
+  const isCorrect = Array.isArray(correct)
+    ? (Array.isArray(answered) && correct.length === answered.length && correct.every(c => answered.includes(c)))
+    : (correct === answered);
+
+  const answerText = Array.isArray(correct)
+    ? correct.map(a => `${a}．`).join('')
+    : `${correct}．`;
+
+  let html = '<div class="expl">';
+  html += `<div class="expl-title">${isCorrect ? '✅ 正确' : '❌ 错误'}</div>`;
+  if (!isCorrect) {
+    const ansText = Array.isArray(correct)
+      ? correct.join('')
+      : (correct + '');
+    html += `<div class="expl-answer">正确答案：${ansText}</div>`;
+  }
+  if (q.explanation) {
+    html += `<div class="expl-text">${q.explanation}</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+// 答题交互
+// ============================================================
+function selectOption(label) {
+  const key = S.curIdx;
+  if (S.answered[key] !== undefined) return;
+
+  const q = S.questions[S.curMode === 'random' && S.shuffled.length ? S.shuffled[key] : key];
+  const isMulti = q.type === 'multi';
+
+  if (isMulti) {
+    if (!S.answered[key]) S.answered[key] = [];
+    const arr = S.answered[key];
+    if (arr.includes(label)) {
+      S.answered[key] = arr.filter(a => a !== label);
+    } else {
+      S.answered[key] = [...arr, label];
+    }
+    document.querySelectorAll('.opt').forEach(el => {
+      const l = el.dataset.label;
+      el.classList.toggle('selected', (S.answered[key] || []).includes(l));
+    });
+  } else {
+    S.answered[key] = label;
+    document.querySelectorAll('.opt, .judge-btn').forEach(el => {
+      el.classList.remove('selected');
+      if (el.dataset.label === label) el.classList.add('selected');
+    });
+    renderQuestion();
+  }
+}
+
+function updateProgress(cur, total) {
+  document.getElementById('progressFill').style.width = (cur / total * 100) + '%';
+  updateHeaderRight();
+}
+
+function updateActionButtons() {
+  document.getElementById('prevBtn').disabled = S.curIdx <= 0;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = S.curIdx >= S.total - 1 ? '完成' : '下一题';
+  nextBtn.className = S.curIdx >= S.total - 1 ? 'btn btn-next finish' : 'btn btn-next';
+}
+
+// ============================================================
+// 导航
+// ============================================================
+function prevQuestion() {
+  if (S.curIdx > 0) {
+    S.curIdx--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  const key = S.curIdx;
+  if (S.answered[key] === undefined) {
+    showModal('提示', '请先作答再继续', [
+      { text: '继续答题', action: hideModal }
+    ]);
+    return;
+  }
+  if (S.curIdx >= S.total - 1) {
+    showFinish();
+  } else {
+    S.curIdx++;
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// 完成
+// ============================================================
+function showFinish() {
+  // 收集错题
+  for (let i = 0; i < S.total; i++) {
+    const q = S.questions[i];
+    const ua = S.answered[i];
+    if (ua !== undefined && !checkAnswer(q.answer, ua)) {
+      const exists = S.wrong.find(w => w.question === q.question && w.chapter === q.chapter);
+      if (!exists) {
+        S.wrong.push({
+          subject: S.curSub,
+          chapter: q.chapter,
+          type: q.type,
+          question: q.question,
+          options: q.options,
+          answer: q.answer,
+          explanation: q.explanation,
+          image: q.image,
+          yourAnswer: ua
+        });
+      }
+    }
+  }
+  saveWrongBook();
+
+  let correct = 0;
+  for (let i = 0; i < S.total; i++) {
+    const q = S.questions[i];
+    if (checkAnswer(q.answer, S.answered[i])) correct++;
+  }
+  const pct = Math.round(correct / S.total * 100);
+
+  document.getElementById('progressFill').style.width = '100%';
+
+  const html = `<div class="result-card">
+    <h2>🏆 本章完成！</h2>
+    <div class="result-score">${pct}%</div>
+    <div class="result-detail">${S.curChapter.replace(/^\d+[、.]/, '')}</div>
+    <div class="result-stats">
+      <div class="ok"><span>${correct}</span><small>正确</small></div>
+      <div class="err"><span>${S.total - correct}</span><small>错误</small></div>
+      <div><span>${S.total}</span><small>总计</small></div>
+    </div>
+    <div class="result-actions">
+      <div class="btn-row">
+        <button class="btn btn-prev" onclick="showChapterList('${S.curSub}')">返回目录</button>
+        <button class="btn btn-next" onclick="startChapter('${escapeHtml(S.curChapter)}')">再刷一次</button>
+      </div>
+      <button class="btn btn-prev" onclick="showWrongBook()" style="width:100%">📖 查看错题本 (${S.wrong.length})</button>
+    </div>
+  </div>`;
+
+  showContent(html);
+  document.getElementById('actionBar').classList.add('hidden');
+  updateHeaderRight();
+}
+
+function checkAnswer(correct, answered) {
+  if (Array.isArray(correct)) {
+    if (!Array.isArray(answered)) return false;
+    return correct.length === answered.length && correct.every(c => answered.includes(c));
+  }
+  return correct === answered;
+}
+
+// ============================================================
+// 错题本
+// ============================================================
+function saveWrongBook() {
+  try {
+    localStorage.setItem('sd_wrong', JSON.stringify(S.wrong));
+  } catch(e) {}
+}
+
+function showWrongBook() {
+  const ww = S.wrong;
+
+  // 更新错题本按钮
+  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+
+  let html = '<div style="padding:10px">';
+  html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <h2 style="font-size:16px">📖 错题本 <span style="font-size:12px;color:#999">共 ${ww.length} 题</span></h2>
+    ${ww.length > 0 ? '<button class="btn btn-prev" onclick="clearWrongBook()" style="padding:5px 12px;font-size:12px">清空</button>' : ''}
+  </div>`;
+
+  if (ww.length === 0) {
+    html += '<div class="empty"><h3>暂无错题</h3><p>继续刷题，积累错题吧！</p></div>';
+  } else {
+    // 按科目分组
+    const bioWrong = ww.filter(w => w.subject === 'bio');
+    const geoWrong = ww.filter(w => w.subject === 'geo');
+
+    if (bioWrong.length > 0) {
+      html += '<div class="wrong-section-title">🧬 生物错题</div>';
+      bioWrong.forEach((w, i) => { html += renderWrongItem(w, i + 1); });
+    }
+    if (geoWrong.length > 0) {
+      html += '<div class="wrong-section-title">🌍 地理错题</div>';
+      geoWrong.forEach((w, i) => { html += renderWrongItem(w, bioWrong.length + i + 1); });
+    }
+  }
+
+  html += '<div style="height:20px"></div>';
+  html += '<button class="btn btn-prev" onclick="showChapterList(\'' + S.curSub + '\')" style="width:calc(100% - 20px);margin:0 10px">返回刷题</button>';
+  html += '</div>';
+
+  showContent(html);
+  document.getElementById('actionBar').classList.add('hidden');
+}
+
+function renderWrongItem(w, idx) {
+  const answerText = Array.isArray(w.answer) ? w.answer.join('') : (w.answer || '');
+  const yourText = Array.isArray(w.yourAnswer) ? w.yourAnswer.join('') : (w.yourAnswer || '未作答');
+
+  let html = `<div class="wrong-item">
+    <div class="wq">${idx}. ${w.question.replace(/<[^>]+>/g, '').substring(0, 60)}...</div>
+    <div class="wa">❌ 你的答案：${yourText}</div>
+    <div class="ca">✅ 正确答案：${answerText}</div>`;
+
+  if (w.explanation) {
+    html += `<div class="exp">${w.explanation}</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function clearWrongBook() {
+  showModal('确认', '确定清空全部错题？', [
+    { text: '取消', action: hideModal },
+    { text: '清空', action: () => {
+      S.wrong = [];
+      saveWrongBook();
+      hideModal();
+      showWrongBook();
+    }}
+  ]);
+}
+
+// ============================================================
+// 科目切换
+// ============================================================
+function switchSubject(sub) {
+  S.curSub = sub;
+  showChapterList(sub);
+}
+
+// ============================================================
+// 图片查看器
+// ============================================================
+function openImgViewer(src) {
+  document.getElementById('viewerImg').src = src;
+  document.getElementById('imgViewer').classList.add('show');
+}
+
+function closeImgViewer() {
+  document.getElementById('imgViewer').classList.remove('show');
+}
+
+// ============================================================
+// 弹窗
+// ============================================================
+function showModal(title, msg, buttons) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  const btnsEl = document.getElementById('modalBtns');
+  btnsEl.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-next';
+    btn.textContent = b.text;
+    btn.onclick = b.action;
+    btnsEl.appendChild(btn);
+  });
+  document.getElementById('modal').classList.add('show');
+}
+
+function hideModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+// ============================================================
+// 启动
+// ============================================================
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
